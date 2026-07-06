@@ -1,0 +1,848 @@
+/* ==========================================================================
+   DESIGN SYSTEM & VARIABLES
+   ========================================================================== */
+:root {
+    /* Font Families */
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Quicksand', sans-serif;
+
+    /* Theme colors: Dew (Default) */
+    --bg-gradient: linear-gradient(135deg, #132f20 0%, #07160e 100%);
+    --bg-leaf: radial-gradient(circle at 50% 50%, #1e4d34 0%, #0c2317 100%);
+    --ui-glow: rgba(46, 204, 113, 0.15);
+    --text-primary: #f0f7f4;
+    --text-secondary: #a3c2b2;
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --bg-glass: rgba(12, 30, 20, 0.65);
+    --accent: #2ecc71;
+    --accent-rgb: 46, 204, 113;
+
+    /* Interactive Ladybug Colors */
+    --shell-color: #ff3838;
+    --shell-color-dark: #b31414;
+    --shell-highlight: rgba(255, 255, 255, 0.45);
+    
+    /* Layout Sizes */
+    --ladybug-size: 120px;
+    --transition-speed: 0.3s;
+}
+
+/* Rain Environment */
+body.theme-rain {
+    --bg-gradient: linear-gradient(135deg, #1b262c 0%, #090e11 100%);
+    --bg-leaf: radial-gradient(circle at 50% 50%, #253342 0%, #0f151c 100%);
+    --ui-glow: rgba(52, 152, 219, 0.15);
+    --text-primary: #e6f1f6;
+    --text-secondary: #90a4ae;
+    --border-glass: rgba(255, 255, 255, 0.07);
+    --bg-glass: rgba(15, 23, 30, 0.7);
+    --accent: #3498db;
+    --accent-rgb: 52, 152, 219;
+}
+
+/* Meadow Environment */
+body.theme-meadow {
+    --bg-gradient: linear-gradient(135deg, #1e3f20 0%, #0d1e0f 100%);
+    --bg-leaf: radial-gradient(circle at 50% 50%, #346338 0%, #142a17 100%);
+    --ui-glow: rgba(241, 196, 15, 0.12);
+    --text-primary: #f5fbf6;
+    --text-secondary: #b0c9b3;
+    --border-glass: rgba(255, 255, 255, 0.09);
+    --bg-glass: rgba(20, 39, 22, 0.65);
+    --accent: #f1c40f;
+    --accent-rgb: 241, 196, 15;
+}
+
+/* Fireflies Environment */
+body.theme-fireflies {
+    --bg-gradient: linear-gradient(135deg, #090a15 0%, #020307 100%);
+    --bg-leaf: radial-gradient(circle at 50% 50%, #11142d 0%, #03040c 100%);
+    --ui-glow: rgba(155, 89, 182, 0.2);
+    --text-primary: #f2f0f8;
+    --text-secondary: #9d99b5;
+    --border-glass: rgba(255, 255, 255, 0.06);
+    --bg-glass: rgba(10, 11, 26, 0.75);
+    --accent: #9b59b6;
+    --accent-rgb: 155, 89, 182;
+}
+
+/* ==========================================================================
+   RESET & ROOT STYLES
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-gradient);
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    position: relative;
+}
+
+/* Background Leaf Grid Texture & Canvas */
+#bg-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+body::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-leaf);
+    opacity: 0.85;
+    z-index: 0;
+    pointer-events: none;
+    transition: background var(--transition-speed) ease;
+}
+
+/* Leaf veins background pattern overlay */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(ellipse at 50% 0%, transparent 60%, rgba(0,0,0,0.3) 100%),
+        repeating-linear-gradient(60deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 40px),
+        repeating-linear-gradient(-60deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 40px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   APP CONTAINER LAYOUT
+   ========================================================================== */
+.app-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.5rem;
+    pointer-events: none; /* Make clicking pass through to the ladybug field */
+}
+
+/* Enable pointer events only for UI elements */
+.glass-header, .glass-panel, .sound-float-badge, .bottom-tooltip, .app-footer {
+    pointer-events: auto;
+}
+
+/* ==========================================================================
+   GLASSMORPHISM COMPONENTS
+   ========================================================================== */
+.glass-header {
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    padding: 1.2rem 2rem;
+    max-width: 480px;
+    box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    align-self: flex-start;
+    animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.glass-header h1 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.2rem;
+    color: #ffffff;
+}
+
+.glass-header h1 span {
+    background: linear-gradient(90deg, var(--accent) 0%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.glass-header p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* Floating Audio Badge */
+.sound-float-badge {
+    position: absolute;
+    top: 2.5rem;
+    right: 2.5rem;
+    animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.badge-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.badge-btn:hover {
+    transform: scale(1.1);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 15px var(--ui-glow);
+}
+
+/* ==========================================================================
+   LADYBUG CONTAINER (THE PLAYGROUND FIELD)
+   ========================================================================== */
+.ladybug-container {
+    position: absolute;
+    width: var(--ladybug-size);
+    height: var(--ladybug-size);
+    /* Initial placement centered */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(0deg);
+    cursor: grab;
+    z-index: 10;
+    pointer-events: auto; /* Ladybug responds to clicks and drags */
+    transition: width 0.2s ease, height 0.2s ease;
+    transform-origin: center center;
+    filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.45));
+}
+
+.ladybug-container:active {
+    cursor: grabbing;
+}
+
+.ladybug-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Wing Shell Dynamic Styling */
+.wing-part {
+    fill: var(--shell-color);
+    stroke: var(--shell-color-dark);
+    stroke-width: 1px;
+    transition: fill 0.3s ease, stroke 0.3s ease, transform var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform-origin: 60px 36px;
+}
+
+/* Add shiny reflection overlay styling on wings */
+#wing-left {
+    background: linear-gradient(to right, rgba(255,255,255,0.4) 0%, transparent 50%);
+}
+
+.spot {
+    fill: #151719;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform-origin: center;
+}
+
+/* ==========================================================================
+   LADYBUG ANIMATIONS
+   ========================================================================== */
+
+/* Legs transform origins */
+.leg-l1 { transform-origin: 45px 45px; }
+.leg-l2 { transform-origin: 45px 60px; }
+.leg-l3 { transform-origin: 45px 75px; }
+.leg-r1 { transform-origin: 75px 45px; }
+.leg-r2 { transform-origin: 75px 60px; }
+.leg-r3 { transform-origin: 75px 75px; }
+
+/* Antennae transform origins */
+.antenna-l { transform-origin: 50px 28px; }
+.antenna-r { transform-origin: 70px 28px; }
+
+/* Idle Animation (Legs/Antennae wiggle slightly when not moving) */
+@keyframes wiggleAntennaL {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-5deg); }
+}
+@keyframes wiggleAntennaR {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+}
+@keyframes idleLeg {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(2deg); }
+}
+
+.antenna-l { animation: wiggleAntennaL 4s ease-in-out infinite; }
+.antenna-r { animation: wiggleAntennaR 4.2s ease-in-out infinite; }
+
+.leg {
+    transition: transform 0.15s ease;
+}
+
+/* Leg crawl animations when walking class is applied */
+.walking .leg-l1 { animation: crawlLegAlternating 0.3s ease-in-out infinite alternate; }
+.walking .leg-l2 { animation: crawlLegAlternating 0.3s ease-in-out infinite alternate-reverse; animation-delay: 0.05s; }
+.walking .leg-l3 { animation: crawlLegAlternating 0.3s ease-in-out infinite alternate; animation-delay: 0.1s; }
+
+.walking .leg-r1 { animation: crawlLegAlternatingR 0.3s ease-in-out infinite alternate-reverse; }
+.walking .leg-r2 { animation: crawlLegAlternatingR 0.3s ease-in-out infinite alternate; animation-delay: 0.05s; }
+.walking .leg-r3 { animation: crawlLegAlternatingR 0.3s ease-in-out infinite alternate-reverse; animation-delay: 0.1s; }
+
+@keyframes crawlLegAlternating {
+    0% { transform: rotate(-12deg); }
+    100% { transform: rotate(15deg); }
+}
+@keyframes crawlLegAlternatingR {
+    0% { transform: rotate(12deg); }
+    100% { transform: rotate(-15deg); }
+}
+
+/* Crawling Speed multipliers controlled via data attributes */
+.walking[data-speed="1"] .leg { animation-duration: 0.6s; }
+.walking[data-speed="2"] .leg { animation-duration: 0.45s; }
+.walking[data-speed="3"] .leg { animation-duration: 0.3s; }
+.walking[data-speed="4"] .leg { animation-duration: 0.2s; }
+.walking[data-speed="5"] .leg { animation-duration: 0.12s; }
+
+/* Wing shells open */
+.wings-open #wing-left {
+    animation: wingFlutterL 0.08s linear infinite;
+}
+.wings-open #wing-right {
+    animation: wingFlutterR 0.08s linear infinite;
+}
+@keyframes wingFlutterL {
+    0%, 100% { transform: rotate(-25deg) translate(-2px, -1px); }
+    50% { transform: rotate(-27deg) translate(-2px, -1px); }
+}
+@keyframes wingFlutterR {
+    0%, 100% { transform: rotate(25deg) translate(2px, -1px); }
+    50% { transform: rotate(27deg) translate(2px, -1px); }
+}
+/* Lift spots slightly to match wings rotation & flutter */
+.wings-open .spot {
+    opacity: 0.9;
+}
+.wings-open .spot[class*="spot-l"] {
+    animation: wingFlutterL 0.08s linear infinite;
+    transform-origin: 60px 36px;
+}
+.wings-open .spot[class*="spot-r"] {
+    animation: wingFlutterR 0.08s linear infinite;
+    transform-origin: 60px 36px;
+}
+
+/* Ripple Click Ring Effect */
+.click-ripple {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border: 3px solid rgba(var(--accent-rgb), 0.7);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+}
+.ripple-animate {
+    animation: ripple 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes ripple {
+    0% {
+        width: 0;
+        height: 0;
+        opacity: 1;
+        border-width: 4px;
+    }
+    100% {
+        width: 140px;
+        height: 140px;
+        opacity: 0;
+        border-width: 1px;
+    }
+}
+
+/* ==========================================================================
+   GLASSMORPHISM CONTROL PANEL
+   ========================================================================== */
+.glass-panel {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 2.5rem;
+    width: 360px;
+    max-height: calc(100vh - 12rem);
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border: 1px solid var(--border-glass);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    z-index: 100;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.panel-toggle {
+    padding: 1.1rem 1.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid var(--border-glass);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.panel-toggle i {
+    color: var(--accent);
+}
+
+.panel-content {
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Custom Scrollbar for panel content */
+.panel-content::-webkit-scrollbar {
+    width: 6px;
+}
+.panel-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+.panel-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+.panel-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.panel-section h3 {
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.panel-section h3 i {
+    color: var(--accent);
+}
+
+/* Color Presets */
+.color-presets {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.color-preset-label {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
+
+.color-preset-label input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.preset-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--preset-color);
+    border: 2px solid transparent;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.color-preset-label input:checked + .preset-dot {
+    border-color: #ffffff;
+    transform: scale(1.15);
+    box-shadow: 0 0 12px var(--preset-color);
+}
+
+.custom-color-wrapper {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+.custom-color-wrapper:hover {
+    transform: scale(1.1);
+    border-color: #ffffff;
+}
+
+#custom-color-picker {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.custom-color-wrapper i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.75rem;
+    color: #ffffff;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* Sliders */
+.slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.slider-group:last-child {
+    margin-bottom: 0;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.slider-header label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+}
+
+.slider-header label i {
+    color: var(--accent);
+}
+
+.slider-header span {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--accent);
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    margin: 8px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.5);
+    transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+/* Environment Button Selectors */
+.env-presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+.env-btn {
+    padding: 0.6rem 0.8rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: all 0.25s ease;
+}
+
+.env-btn i {
+    font-size: 0.9rem;
+}
+
+.env-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.env-btn.active {
+    background: rgba(var(--accent-rgb), 0.15);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.2);
+}
+
+/* Toggles Grid */
+.toggles-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+}
+
+.toggle-control {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    position: relative;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.toggle-control input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.toggle-slider {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    transition: background-color 0.3s ease;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toggle-control input:checked + .toggle-slider {
+    background-color: var(--accent);
+}
+
+.toggle-control input:checked + .toggle-slider::before {
+    transform: translateX(18px);
+}
+
+.toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.toggle-label i {
+    color: var(--accent);
+}
+
+/* Action Buttons */
+.action-btns {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: all 0.25s ease;
+}
+
+.action-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.35);
+    transform: translateY(-2px);
+}
+
+.action-btn:active {
+    transform: translateY(0);
+}
+
+/* ==========================================================================
+   TOOLTIPS, FOOTERS, OTHERS
+   ========================================================================== */
+.bottom-tooltip {
+    align-self: center;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 0.5rem 1.2rem;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bottom-tooltip i {
+    color: var(--accent);
+}
+
+.app-footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.25);
+    margin-top: 1rem;
+    animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   KEYFRAME ANIMATIONS
+   ========================================================================== */
+@keyframes slideDown {
+    from { transform: translateY(-40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 768px) {
+    body {
+        overflow-y: auto;
+    }
+    
+    .app-container {
+        padding: 1.5rem;
+        height: auto;
+        min-height: 100vh;
+        justify-content: flex-start;
+        gap: 2rem;
+        overflow-x: hidden;
+    }
+
+    .glass-header {
+        max-width: 100%;
+        align-self: stretch;
+    }
+
+    .sound-float-badge {
+        position: fixed;
+        top: 1.5rem;
+        right: 1.5rem;
+        z-index: 101;
+    }
+
+    .glass-panel {
+        position: relative;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: none;
+        margin-top: auto;
+    }
+
+    .bottom-tooltip {
+        display: none; /* Hide desktop tooltip on mobile */
+    }
+
+    .app-footer {
+        margin-top: 2rem;
+        padding-bottom: 1rem;
+    }
+}
